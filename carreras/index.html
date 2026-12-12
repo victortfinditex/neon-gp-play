@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f6">
+  <title>Neón GP · Game Test</title>
+  <style>
+:root {
+  color-scheme: light;
+  --paper: #faf9f6;
+  --card: #fffdfa;
+  --ink: #191816;
+  --muted: #56514a;
+  --rule: #a49d92;
+  --asphalt: #292826;
+  --display: "Bodoni MT", Didot, "Times New Roman", serif;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  padding: max(.8rem, env(safe-area-inset-top)) max(.9rem, env(safe-area-inset-right))
+    max(.6rem, env(safe-area-inset-bottom)) max(.9rem, env(safe-area-inset-left));
+  display: grid;
+  justify-items: center;
+  align-content: center;
+}
+
+.game { width: min(100%, 25rem); }
+header, .scores { display: flex; align-items: center; justify-content: space-between; }
+h1, h2, p { margin: 0; }
+
+h1, .card h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -.055em;
+  line-height: .94;
+}
+
+h1 {
+  font-size: clamp(2.75rem, 11vw, 4rem);
+  text-transform: uppercase;
+}
+
+h1 span { font-style: italic; }
+
+.eyebrow, .scores p, .start {
+  font-size: .69rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.eyebrow { color: var(--muted); margin-bottom: .4rem; }
+.eyebrow span { margin-inline: .3em; }
+
+.scores {
+  margin: .55rem 0 .7rem;
+  border-block: 1px solid var(--rule);
+}
+
+.scores p {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .25rem;
+  padding: .45rem .65rem;
+  color: var(--muted);
+  letter-spacing: .1em;
+}
+
+.scores p + p { border-inline-start: 1px solid var(--rule); }
+
+.scores strong {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.track {
+  position: relative;
+  width: 100%;
+  height: clamp(210px, calc(100dvh - 225px), 525px);
+  overflow: hidden;
+  background: var(--asphalt);
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
+}
+
+canvas { display: block; width: 100%; height: 100%; }
+
+.panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: .85rem;
+  background: rgb(18 17 16 / 32%);
+}
+
+.panel[hidden] { display: none; }
+
+.card {
+  width: min(100%, 18rem);
+  padding: 1rem clamp(.9rem, 5vw, 1.45rem);
+  border: 1px solid var(--ink);
+  background: var(--card);
+}
+
+.card h2 { font-size: clamp(1.85rem, 7vw, 2.6rem); }
+.card #panel-text { margin: .6rem 0 .85rem; color: var(--muted); font-size: .87rem; line-height: 1.45; }
+
+button {
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+button:active { filter: brightness(.86); }
+button:disabled { border-color: var(--rule); color: var(--muted); cursor: default; }
+.pause { width: 2.75rem; min-height: 2.75rem; }
+.start { width: 100%; min-height: 2.75rem; padding: .35rem .7rem; background: var(--ink); color: var(--card); }
+
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .55rem; }
+.controls button { min-height: 2.75rem; font-size: 1.5rem; }
+.help { margin-top: .45rem; text-align: center; color: var(--muted); font-size: .75rem; line-height: 1.4; }
+
+@media (min-width: 700px), (orientation: landscape) and (min-width: 540px) and (max-height: 500px) {
+  .game {
+    width: min(100%, 49rem);
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) minmax(17rem, 1.35fr);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "header track" "scores track" "controls track" "help track";
+    align-items: start;
+    gap: .6rem clamp(.8rem, 5vw, 3.5rem);
+  }
+
+  header { grid-area: header; }
+  h1 { font-size: clamp(2.75rem, 5.5vw, 5rem); }
+  .scores { grid-area: scores; margin: .65rem 0 0; flex-direction: column; align-items: stretch; }
+  .scores p + p { border-inline-start: 0; border-block-start: 1px solid var(--rule); }
+  .track { grid-area: track; height: clamp(205px, calc(100dvh - 30px), 525px); }
+  .controls { grid-area: controls; margin: 0; }
+  .help { grid-area: help; text-align: start; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .card { padding-block: .7rem; }
+  .card h2 { font-size: 1.85rem; }
+  .card #panel-text { margin-block: .45rem .6rem; }
+}
+  </style>
+</head>
+<body>
+  <main class="game" aria-label="Neón GP, juego de coches">
+    <header>
+      <div>
+        <p class="eyebrow">Edición de pista <span aria-hidden="true">/</span> 01</p>
+        <h1>Neón <span>GP</span></h1>
+      </div>
+      <button type="button" id="pause" class="pause" disabled aria-label="Pausar carrera" title="Pausar carrera">Ⅱ</button>
+    </header>
+    <div class="scores" aria-label="Puntuación">
+      <p>DISTANCIA <strong id="score">0 m</strong></p>
+      <p>RÉCORD <strong id="best">0 m</strong></p>
+    </div>
+    <section class="track" aria-label="Pista de carreras">
+      <canvas id="track" width="360" height="525" aria-label="Pista de tres carriles">Tu navegador no admite este juego de Canvas.</canvas>
+      <div id="panel" class="panel">
+        <div class="card">
+          <p class="eyebrow" id="panel-tag">Listo para salir</p>
+          <h2 id="panel-title">En sus marcas…</h2>
+          <p id="panel-text">Cambia de carril para esquivar el tráfico. ¿Cuánto puedes aguantar?</p>
+          <button type="button" id="start" class="start">Empezar carrera</button>
+        </div>
+      </div>
+    </section>
+    <div class="controls" aria-label="Mandos">
+      <button type="button" id="left" aria-label="Mover a la izquierda">←</button>
+      <button type="button" id="right" aria-label="Mover a la derecha">→</button>
+    </div>
+    <p class="help">Toca los botones o usa las flechas del teclado.</p>
+  </main>
+  <noscript>Activa JavaScript para jugar a Neón GP.</noscript>
+  <script>
+"use strict";
+
+const canvas = document.querySelector("#track");
+const ctx = canvas.getContext("2d");
+const panel = document.querySelector("#panel");
+const startButton = document.querySelector("#start");
+const pauseButton = document.querySelector("#pause");
+const scoreDisplay = document.querySelector("#score");
+const bestDisplay = document.querySelector("#best");
+const leftButton = document.querySelector("#left");
+const rightButton = document.querySelector("#right");
+const panelTag = document.querySelector("#panel-tag");
+const panelTitle = document.querySelector("#panel-title");
+const panelText = document.querySelector("#panel-text");
+
+const width = 360;
+const height = 525;
+const laneCenters = [90, 180, 270];
+const playerY = 435;
+const carWidth = 43;
+const carHeight = 70;
+const playerAvatarSize = 56;
+const playerAvatar = new Image();
+const trafficColors = ["#e5dfd6", "#bdb7ac", "#9f9a90", "#d2cdc4"];
+const recordKey = "neon-gp-best";
+
+let mode = "ready";
+let lane = 1;
+let playerX = laneCenters[lane];
+let traffic = [];
+let distance = 0;
+let stripeOffset = 0;
+let spawnTimer = 0;
+let lastFrame = 0;
+let frameId = 0;
+let best = 0;
+
+try {
+  best = Math.max(0, Number(localStorage.getItem(recordKey)) || 0);
+} catch {
+  // El juego también funciona con el almacenamiento deshabilitado.
+}
+
+function showScore() {
+  scoreDisplay.textContent = `${Math.floor(distance)} m`;
+  bestDisplay.textContent = `${Math.floor(Math.max(best, distance))} m`;
+}
+
+function drawCar(center, y, color) {
+  const x = center - carWidth / 2;
+  ctx.fillStyle = "#111110";
+  for (const wheelY of [y + 13, y + 49]) {
+    ctx.fillRect(x - 3, wheelY, 7, 14);
+    ctx.fillRect(x + carWidth - 4, wheelY, 7, 14);
+  }
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(x, y, carWidth, carHeight, [11, 11, 8, 8]);
+  ctx.fill();
+  ctx.fillStyle = "#333230";
+  ctx.beginPath();
+  ctx.roundRect(x + 7, y + 19, carWidth - 14, 31, [8, 8, 4, 4]);
+  ctx.fill();
+  ctx.fillStyle = "#f7f4ee";
+  ctx.fillRect(center - 2, y + 24, 4, 19);
+  ctx.fillRect(x + 5, y + 6, 8, 4);
+  ctx.fillRect(x + carWidth - 13, y + 6, 8, 4);
+  ctx.fillStyle = "#55514b";
+  ctx.fillRect(x + 5, y + carHeight - 8, 8, 4);
+  ctx.fillRect(x + carWidth - 13, y + carHeight - 8, 8, 4);
+}
+
+function drawPlayer() {
+  const centerY = playerY + carHeight / 2;
+  const radius = playerAvatarSize / 2;
+  const scaleX = canvas.width / width;
+  const scaleY = canvas.height / height;
+  const scale = Math.min(scaleX, scaleY);
+
+  ctx.save();
+  ctx.translate(playerX, centerY);
+  ctx.scale(scale / scaleX, scale / scaleY);
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+
+  ctx.save();
+  ctx.clip();
+  if (playerAvatar.complete && playerAvatar.naturalWidth > 0) {
+    ctx.drawImage(playerAvatar, -radius, -radius, playerAvatarSize, playerAvatarSize);
+  } else {
+    ctx.fillStyle = "#252421";
+    ctx.fill();
+    ctx.fillStyle = "#fffdfa";
+    ctx.font = "28px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("V", 0, 0);
+  }
+  ctx.restore();
+
+  ctx.strokeStyle = "#fffdfa";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function draw() {
+  ctx.fillStyle = "#171715";
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#292826";
+  ctx.fillRect(45, 0, 270, height);
+  ctx.fillStyle = "#b7b0a5";
+  ctx.fillRect(44, 0, 3, height);
+  ctx.fillRect(313, 0, 3, height);
+  for (let y = stripeOffset - 64; y < height; y += 64) {
+    ctx.fillStyle = "#b7b0a5";
+    ctx.fillRect(134, y, 3, 28);
+    ctx.fillRect(224, y, 3, 28);
+    ctx.fillStyle = "#716b62";
+    ctx.fillRect(37, y, 7, 32);
+    ctx.fillRect(316, y, 7, 32);
+  }
+  for (const car of traffic) drawCar(car.x, car.y, car.color);
+  drawPlayer();
+}
+
+function resize() {
+  const bounds = canvas.getBoundingClientRect();
+  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(1, Math.round(bounds.width * scale));
+  canvas.height = Math.max(1, Math.round(bounds.height * scale));
+  ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+  draw();
+}
+
+function showPanel(tag, title, text, action) {
+  panelTag.textContent = tag;
+  panelTitle.textContent = title;
+  panelText.textContent = text;
+  startButton.textContent = action;
+  panel.hidden = false;
+  pauseButton.disabled = true;
+  startButton.focus({ preventScroll: true });
+}
+
+function start() {
+  if (mode !== "paused") {
+    lane = 1;
+    playerX = laneCenters[lane];
+    traffic = [];
+    distance = 0;
+    stripeOffset = 0;
+    spawnTimer = .55;
+  }
+  mode = "running";
+  lastFrame = 0;
+  pauseButton.disabled = false;
+  panel.hidden = true;
+  pauseButton.focus({ preventScroll: true });
+  showScore();
+  frameId = requestAnimationFrame(tick);
+}
+
+function pause() {
+  if (mode !== "running") return;
+  mode = "paused";
+  cancelAnimationFrame(frameId);
+  showPanel("CARRERA EN PAUSA", "Boxes", "Tu carrera te espera.", "Continuar");
+}
+
+function finish() {
+  mode = "finished";
+  const score = Math.floor(distance);
+  const record = score > best;
+  if (record) {
+    best = score;
+    try {
+      localStorage.setItem(recordKey, String(best));
+    } catch {
+      // El récord sigue disponible durante esta visita.
+    }
+  }
+  showPanel(record ? "NUEVO RÉCORD" : "FIN DE CARRERA", "¡Choque!", `Has recorrido ${score} m.`, "Volver a correr");
+}
+
+function steer(direction) {
+  if (mode !== "running") return;
+  lane = Math.min(laneCenters.length - 1, Math.max(0, lane + direction));
+}
+
+function addTraffic() {
+  const first = Math.floor(Math.random() * laneCenters.length);
+  const blocked = [first];
+  if (distance > 120 && Math.random() < .45) {
+    blocked.push((first + 1 + Math.floor(Math.random() * 2)) % laneCenters.length);
+  }
+  for (const trafficLane of blocked) {
+    const color = trafficColors[Math.floor(Math.random() * trafficColors.length)];
+    traffic.push({ x: laneCenters[trafficLane], y: -carHeight, color });
+  }
+}
+
+function tick(now) {
+  if (mode !== "running") return;
+  const elapsed = lastFrame ? Math.min((now - lastFrame) / 1000, .035) : 0;
+  lastFrame = now;
+  const speed = Math.min(440, 165 + distance * .85);
+  distance += speed * elapsed * .095;
+  stripeOffset = (stripeOffset + speed * elapsed) % 64;
+  playerX += (laneCenters[lane] - playerX) * Math.min(1, elapsed * 15);
+  spawnTimer -= elapsed;
+  if (spawnTimer <= 0) {
+    addTraffic();
+    spawnTimer = Math.max(.62, 1.16 - distance / 850);
+  }
+  for (const car of traffic) car.y += speed * elapsed;
+  traffic = traffic.filter(car => car.y < height);
+  draw();
+  showScore();
+  const collision = traffic.some(car => Math.abs(car.x - playerX) < carWidth - 9
+    && Math.abs(car.y - playerY) < carHeight - 10);
+  if (collision) {
+    finish();
+    return;
+  }
+  frameId = requestAnimationFrame(tick);
+}
+
+startButton.addEventListener("click", start);
+pauseButton.addEventListener("click", pause);
+leftButton.addEventListener("click", () => steer(-1));
+rightButton.addEventListener("click", () => steer(1));
+window.addEventListener("keydown", event => {
+  if (["ArrowLeft", "ArrowRight"].includes(event.key) && mode === "running") {
+    event.preventDefault();
+    if (!event.repeat) steer(event.key === "ArrowLeft" ? -1 : 1);
+  }
+  if (event.key === "Escape") pause();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pause();
+});
+playerAvatar.addEventListener("load", draw);
+playerAvatar.src = "data:image/jpeg;base64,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";
+new ResizeObserver(resize).observe(canvas);
+showScore();
+resize();
+  </script>
+</body>
+</html>
