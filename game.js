@@ -4,13 +4,13 @@ const layout = [
   "###################",
   "#o.......#.......o#",
   "#.##.###.#.###.##.#",
-  "#.................#",
+  "#....G.......G....#",
   "#.##.#.#####.#.##.#",
   "#....#...#...#....#",
   "####.###.#.###.####",
-  "#....#.......#....#",
-  "#.##.#.#...#.#.##.#",
-  "#......#GGG#......#",
+  "#....#...G...#....#",
+  "#.##.#.#####.#.##.#",
+  "#......#####......#",
   "#.##.#.#####.#.##.#",
   "#....#.......#....#",
   "####.#.#####.#.####",
@@ -34,10 +34,13 @@ const portrait = new Image();
 const playerStart = board.indexOf("P");
 const ghostColors = ["#ff6b88", "#74e6ff", "#ffae66"];
 const ghostStarts = Array.from(board.matchAll(/G/g), match => match.index);
-const initialPellets = Array.from(board, cell => cell === "." ? 1 : cell === "o" ? 2 : 0);
+const initialHair = Array.from(board, cell => cell === "." ? 1 : cell === "o" ? 2 : 0);
+const startingHairCount = initialHair.filter(Boolean).length;
+const scalpCell = 9 * columns + 9;
+const releaseDuration = 1500;
 const playerInterval = 124;
 const ghostInterval = 230;
-const recordKey = "victor-laberinto-best";
+const recordKey = "juanmi-pacman-best";
 
 const canvas = document.querySelector("#maze");
 const ctx = canvas.getContext("2d");
@@ -51,6 +54,7 @@ const status = document.querySelector("#status");
 const scoreDisplay = document.querySelector("#score");
 const bestDisplay = document.querySelector("#best");
 const livesDisplay = document.querySelector("#lives");
+const hairDisplay = document.querySelector("#hair-left");
 const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 canvas.width = Math.round(size * pixelRatio);
 canvas.height = canvas.width;
@@ -59,7 +63,7 @@ ctx.scale(canvas.width / size, canvas.width / size);
 let mode = "ready";
 let player;
 let ghosts;
-let pellets;
+let hair;
 let remaining;
 let score;
 let lives;
@@ -68,6 +72,7 @@ let queued = 0;
 let power = 0;
 let playerElapsed = 0;
 let ghostElapsed = 0;
+let releaseElapsed = 0;
 let lastFrame = 0;
 let frameId = 0;
 
@@ -81,6 +86,7 @@ function showScore() {
   scoreDisplay.textContent = score;
   bestDisplay.textContent = Math.max(score, best);
   livesDisplay.textContent = lives;
+  hairDisplay.textContent = remaining;
 }
 
 function saveScore() {
@@ -103,8 +109,9 @@ function resetActors() {
 }
 
 function resetGame() {
-  pellets = initialPellets.slice();
-  remaining = pellets.filter(Boolean).length;
+  hair = initialHair.slice();
+  remaining = startingHairCount;
+  releaseElapsed = 0;
   score = 0;
   lives = 3;
   resetActors();
@@ -114,6 +121,7 @@ function resetGame() {
 function showPanel(nextMode, tag, title, text, action) {
   mode = nextMode;
   cancelAnimationFrame(frameId);
+  panel.dataset.state = nextMode;
   panelTag.textContent = tag;
   panelTitle.textContent = title;
   panelText.textContent = text;
@@ -132,7 +140,11 @@ function start() {
   panel.hidden = true;
   pauseButton.disabled = false;
   pauseButton.focus({ preventScroll: true });
-  status.textContent = power ? "¡Poder activo! Puedes comerte a los fantasmas." : "Recoge los puntos y esquiva a los fantasmas.";
+  if (releaseElapsed < releaseDuration) {
+    status.textContent = "¡Los pelos salen de la cabeza de Juanmi!";
+  } else {
+    status.textContent = power ? "¡Poder activo! Puedes comerte a los fantasmas." : "Come los pelos y esquiva a los fantasmas.";
+  }
   frameId = requestAnimationFrame(tick);
 }
 
@@ -153,20 +165,20 @@ function movePlayer() {
   const destination = player.cell + player.direction;
   move(player, options.includes(destination) ? destination : player.cell);
 
-  const pellet = pellets[player.cell];
-  if (!pellet) return;
-  pellets[player.cell] = 0;
+  const strand = hair[player.cell];
+  if (!strand) return;
+  hair[player.cell] = 0;
   remaining--;
-  score += pellet === 2 ? 50 : 10;
-  if (pellet === 2) {
+  score += strand === 2 ? 50 : 10;
+  if (strand === 2) {
     power = 6500;
     status.textContent = "¡Poder activo! Puedes comerte a los fantasmas.";
   }
   showScore();
   if (remaining === 0) {
     saveScore();
-    status.textContent = "¡Has recogido todos los puntos!";
-    showPanel("won", "Victoria", "Laberinto despejado", `Has conseguido ${score} puntos.`, "Volver a jugar");
+    status.textContent = "¡Juanmi se ha quedado calvo!";
+    showPanel("won", "Victoria", "¡Juanmi calvo!", `Te has comido todos sus pelos. Puntuación: ${score}.`, "Volver a jugar");
   }
 }
 
@@ -224,7 +236,7 @@ function checkCollisions() {
     } else {
       resetActors();
       status.textContent = `Vidas restantes: ${lives}.`;
-      showPanel("life-lost", "Vida perdida", "Sigue la partida", `Te quedan ${lives} vidas. Los puntos recogidos se conservan.`, "Continuar");
+      showPanel("life-lost", "Vida perdida", "Sigue la partida", `Vidas restantes: ${lives}. Los pelos que ya comiste no vuelven a salir.`, "Continuar");
     }
     return;
   }
@@ -234,6 +246,13 @@ function tick(now) {
   if (mode !== "running") return;
   const elapsed = lastFrame ? Math.min(50, now - lastFrame) : 0;
   lastFrame = now;
+  if (releaseElapsed < releaseDuration) {
+    releaseElapsed = Math.min(releaseDuration, releaseElapsed + elapsed);
+    if (releaseElapsed === releaseDuration) status.textContent = "Come los pelos y esquiva a los fantasmas.";
+    draw();
+    frameId = requestAnimationFrame(tick);
+    return;
+  }
   if (power > 0) {
     power = Math.max(0, power - elapsed);
     if (!power) status.textContent = "Poder agotado. Esquiva a los fantasmas.";
@@ -275,6 +294,67 @@ function dot(x, y, radius, color) {
   ctx.fill();
 }
 
+function drawScalp(x, y) {
+  dot(x - 26, y + 5, 7, "#ed985e");
+  dot(x + 26, y + 5, 7, "#ed985e");
+  ctx.beginPath();
+  ctx.ellipse(x, y, 28, 31, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffc586";
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#382638";
+  ctx.moveTo(x - 9, y + 15);
+  ctx.quadraticCurveTo(x, y + 23, x + 9, y + 15);
+  ctx.stroke();
+  dot(x - 10, y + 5, 2.5, "#382638");
+  dot(x + 10, y + 5, 2.5, "#382638");
+  dot(x, y + 11, 2, "#e59062");
+
+  const locks = 16;
+  const visible = Math.ceil(remaining * locks / startingHairCount);
+  ctx.beginPath();
+  for (let index = 0; index < locks; index++) {
+    if ((index * 7) % locks >= visible) continue;
+    const angle = -Math.PI + (index + .5) * Math.PI / locks;
+    const dx = Math.cos(angle);
+    const dy = Math.sin(angle);
+    ctx.moveTo(x + dx * 26, y + dy * 28);
+    ctx.quadraticCurveTo(x + dx * 36 - 4, y + dy * 40, x + dx * 36 + 2, y + dy * 38);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = "#ffe9ac";
+  ctx.font = "bold 8px system-ui";
+  ctx.textAlign = "center";
+  ctx.fillText("JUANMI", x, y + 41);
+}
+
+function drawHair(cell, x, y, scalpX, scalpY) {
+  if (releaseElapsed === 0) return;
+  if (releaseElapsed < releaseDuration) {
+    const delay = (cell % 12) * 38;
+    const progress = Math.max(0, (releaseElapsed - delay) / (releaseDuration - delay));
+    if (progress === 0) return;
+    const travel = 1 - (1 - progress) ** 2;
+    x = scalpX + (x - scalpX) * travel;
+    y = scalpY + (y - scalpY) * travel - 24 * Math.sin(Math.PI * travel);
+  }
+
+  const big = hair[cell] === 2;
+  const lean = cell % 2 ? 1 : -1;
+  const length = big ? 8 : 4.5;
+  ctx.beginPath();
+  ctx.lineWidth = big ? 3.4 : 2;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = big ? "#8cffef" : "#ffc082";
+  ctx.moveTo(x - lean * length / 2, y + length / 2);
+  ctx.quadraticCurveTo(x + lean * length, y - length / 4, x + lean * length / 4, y - length);
+  ctx.stroke();
+}
+
 function drawGhost(ghost) {
   if (ghost.recovery > 0) return;
   const [x, y] = position(ghost, ghostElapsed / ghostInterval);
@@ -296,13 +376,13 @@ function drawGhost(ghost) {
 
 function drawPlayer() {
   const [x, y] = position(player, playerElapsed / playerInterval);
-  dot(x, y, 11.5, power ? "#8cffef" : "#ffd66f");
+  dot(x, y, 12, power ? "#8cffef" : "#ffd66f");
   ctx.save();
   ctx.beginPath();
-  ctx.arc(x, y, 9.5, 0, Math.PI * 2);
+  ctx.arc(x, y, 10.5, 0, Math.PI * 2);
   ctx.clip();
   if (portrait.complete && portrait.naturalWidth > 0) {
-    ctx.drawImage(portrait, x - 10, y - 10, 20, 20);
+    ctx.drawImage(portrait, x - 11, y - 11, 22, 22);
   } else {
     ctx.fillStyle = "#151b37";
     ctx.font = "bold 14px system-ui";
@@ -323,9 +403,12 @@ function draw() {
       ctx.fillRect(x - tile / 2, y - tile / 2, tile, tile);
       ctx.fillStyle = "#384586";
       ctx.fillRect(x - tile / 2 + 1, y - tile / 2 + 1, tile - 2, 2);
-    } else if (pellets[cell]) {
-      dot(x, y, pellets[cell] === 2 ? 5 : 2.1, pellets[cell] === 2 ? "#ffd66f" : "#ffe9ac");
     }
+  }
+  const [scalpX, scalpY] = center(scalpCell);
+  drawScalp(scalpX, scalpY);
+  for (let cell = 0; cell < hair.length; cell++) {
+    if (hair[cell]) drawHair(cell, ...center(cell), scalpX, scalpY - 30);
   }
   ghosts.forEach(drawGhost);
   drawPlayer();
