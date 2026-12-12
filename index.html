@@ -3,41 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#faf9f6">
-  <title>Neón GP · Game Test</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="game.js" defer></script>
+  <meta name="theme-color" content="#0c1024">
+  <title>Víctor en el laberinto</title>
+  <link rel="stylesheet" href="style.css?v=laberinto-1">
+  <script src="game.js?v=laberinto-1" defer></script>
 </head>
 <body>
-  <main class="game" aria-label="Neón GP, juego de coches">
+  <main class="game">
     <header>
       <div>
-        <p class="eyebrow">Edición de pista <span aria-hidden="true">/</span> 01</p>
-        <h1>Neón <span>GP</span></h1>
+        <p class="eyebrow">Arcade · Laberinto 01</p>
+        <h1>Víctor en el <em>laberinto</em></h1>
       </div>
-      <button type="button" id="pause" class="pause" disabled aria-label="Pausar carrera" title="Pausar carrera">Ⅱ</button>
+      <button type="button" id="pause" class="pause" aria-label="Pausar partida" disabled>Ⅱ</button>
     </header>
-    <div class="scores" aria-label="Puntuación">
-      <p>DISTANCIA <strong id="score">0 m</strong></p>
-      <p>RÉCORD <strong id="best">0 m</strong></p>
+
+    <div class="scores" aria-label="Marcador">
+      <p>Puntos <strong id="score">0</strong></p>
+      <p>Récord <strong id="best">0</strong></p>
+      <p>Vidas <strong id="lives">3</strong></p>
     </div>
-    <section class="track" aria-label="Pista de carreras">
-      <canvas id="track" width="360" height="525" aria-label="Pista de tres carriles">Tu navegador no admite este juego de Canvas.</canvas>
-      <div id="panel" class="panel">
+
+    <section class="arena" aria-label="Laberinto de Víctor">
+      <canvas id="maze" width="494" height="494" aria-label="Laberinto con puntos para recoger y tres fantasmas">
+        Tu navegador no admite este juego de Canvas.
+      </canvas>
+      <div class="overlay" id="panel">
         <div class="card">
-          <p class="eyebrow" id="panel-tag">Listo para salir</p>
-          <h2 id="panel-title">En sus marcas…</h2>
-          <p id="panel-text">Cambia de carril para esquivar el tráfico. ¿Cuánto puedes aguantar?</p>
-          <button type="button" id="start" class="start">Empezar carrera</button>
+          <p class="eyebrow" id="panel-tag">Nivel 01</p>
+          <h2 id="panel-title">¡Que no te pillen!</h2>
+          <p id="panel-text">Recoge todos los puntos. Los grandes te dan unos segundos para comerte a los fantasmas.</p>
+          <button type="button" id="start" class="start">Empezar partida</button>
         </div>
       </div>
     </section>
-    <div class="controls" aria-label="Mandos">
-      <button type="button" id="left" aria-label="Mover a la izquierda">←</button>
-      <button type="button" id="right" aria-label="Mover a la derecha">→</button>
+
+    <p class="status" id="status" role="status">Consigue todos los puntos para ganar.</p>
+    <div class="controls" aria-label="Mandos de dirección">
+      <button type="button" data-direction="up" aria-label="Mover hacia arriba">↑</button>
+      <button type="button" data-direction="left" aria-label="Mover hacia la izquierda">←</button>
+      <button type="button" data-direction="down" aria-label="Mover hacia abajo">↓</button>
+      <button type="button" data-direction="right" aria-label="Mover hacia la derecha">→</button>
     </div>
-    <p class="help">Toca los botones o usa las flechas del teclado.</p>
+    <p class="help">Usa los mandos, las flechas o WASD. Esc para pausar.</p>
   </main>
-  <noscript>Activa JavaScript para jugar a Neón GP.</noscript>
+  <noscript>Activa JavaScript para jugar.</noscript>
 </body>
 </html>
