@@ -21,7 +21,7 @@ const carWidth = 43;
 const carHeight = 70;
 const playerAvatarSize = 56;
 const playerAvatar = new Image();
-const trafficColors = ["#ff6688", "#aa8cff", "#70c6fa", "#71e1ab"];
+const trafficColors = ["#e5dfd6", "#bdb7ac", "#9f9a90", "#d2cdc4"];
 const recordKey = "neon-gp-best";
 
 let mode = "ready";
@@ -48,7 +48,7 @@ function showScore() {
 
 function drawCar(center, y, color) {
   const x = center - carWidth / 2;
-  ctx.fillStyle = "#080d19";
+  ctx.fillStyle = "#111110";
   for (const wheelY of [y + 13, y + 49]) {
     ctx.fillRect(x - 3, wheelY, 7, 14);
     ctx.fillRect(x + carWidth - 4, wheelY, 7, 14);
@@ -57,15 +57,15 @@ function drawCar(center, y, color) {
   ctx.beginPath();
   ctx.roundRect(x, y, carWidth, carHeight, [11, 11, 8, 8]);
   ctx.fill();
-  ctx.fillStyle = "#26314b";
+  ctx.fillStyle = "#333230";
   ctx.beginPath();
   ctx.roundRect(x + 7, y + 19, carWidth - 14, 31, [8, 8, 4, 4]);
   ctx.fill();
-  ctx.fillStyle = "#3b4b6a";
+  ctx.fillStyle = "#f7f4ee";
   ctx.fillRect(center - 2, y + 24, 4, 19);
   ctx.fillRect(x + 5, y + 6, 8, 4);
   ctx.fillRect(x + carWidth - 13, y + 6, 8, 4);
-  ctx.fillStyle = "#fd4862";
+  ctx.fillStyle = "#55514b";
   ctx.fillRect(x + 5, y + carHeight - 8, 8, 4);
   ctx.fillRect(x + carWidth - 13, y + carHeight - 8, 8, 4);
 }
@@ -73,44 +73,50 @@ function drawCar(center, y, color) {
 function drawPlayer() {
   const centerY = playerY + carHeight / 2;
   const radius = playerAvatarSize / 2;
+  const scaleX = canvas.width / width;
+  const scaleY = canvas.height / height;
+  const scale = Math.min(scaleX, scaleY);
 
   ctx.save();
+  ctx.translate(playerX, centerY);
+  ctx.scale(scale / scaleX, scale / scaleY);
   ctx.beginPath();
-  ctx.arc(playerX, centerY, radius, 0, 2 * Math.PI);
+  ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+
+  ctx.save();
   ctx.clip();
   if (playerAvatar.complete && playerAvatar.naturalWidth > 0) {
-    ctx.drawImage(playerAvatar, playerX - radius, centerY - radius, playerAvatarSize, playerAvatarSize);
+    ctx.drawImage(playerAvatar, -radius, -radius, playerAvatarSize, playerAvatarSize);
   } else {
-    ctx.fillStyle = "#26314b";
+    ctx.fillStyle = "#252421";
     ctx.fill();
-    ctx.fillStyle = "#ffd36c";
-    ctx.font = "bold 28px system-ui";
+    ctx.fillStyle = "#fffdfa";
+    ctx.font = "28px Georgia, serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("V", playerX, centerY);
+    ctx.fillText("V", 0, 0);
   }
   ctx.restore();
 
-  ctx.save();
-  ctx.strokeStyle = "#ffd36c";
+  ctx.strokeStyle = "#fffdfa";
   ctx.lineWidth = 3;
   ctx.stroke();
   ctx.restore();
 }
 
 function draw() {
-  ctx.fillStyle = "#151e33";
+  ctx.fillStyle = "#171715";
   ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = "#27334b";
+  ctx.fillStyle = "#292826";
   ctx.fillRect(45, 0, 270, height);
-  ctx.fillStyle = "#8291af";
+  ctx.fillStyle = "#b7b0a5";
   ctx.fillRect(44, 0, 3, height);
   ctx.fillRect(313, 0, 3, height);
   for (let y = stripeOffset - 64; y < height; y += 64) {
-    ctx.fillStyle = "#c6cfe0";
+    ctx.fillStyle = "#b7b0a5";
     ctx.fillRect(134, y, 3, 28);
     ctx.fillRect(224, y, 3, 28);
-    ctx.fillStyle = "#e57558";
+    ctx.fillStyle = "#716b62";
     ctx.fillRect(37, y, 7, 32);
     ctx.fillRect(316, y, 7, 32);
   }
